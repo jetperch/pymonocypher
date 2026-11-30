@@ -1,6 +1,10 @@
-pymonocypher (4.0.3.6-0) unstable; urgency=low
+pymonocypher (4.0.3.6-0) unstable; urgency=medium
 
-* Added build-backend to pyproject.toml.
+  * Added build-backend to pyproject.toml.
+  * Fixed security vulnerability in `argon2i_32()`: work area size overflow
+    on platforms with a 32-bit `size_t`.  `nb_blocks >= 2**22` wrapped the
+    allocation size and caused a heap buffer overflow.  It now raises
+    `MemoryError`.  64-bit builds were not affected.
+    Thank you to @gistrec who reported this issue.
 
-
- --  Jetperch LLC <joulescope-dev@jetperch.com>  Mon, 19 Oct 2026 18:00:00 +0000
+ -- Jetperch LLC <joulescope-dev@jetperch.com>  Mon, 30 Nov 2026 16:00:00 +0000

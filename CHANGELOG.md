@@ -6,9 +6,14 @@ This file contains the list of changes made to pymonocypher.
 
 # 4.0.3.6
 
-2026 Oct 19 [in progress, unreleased]
+2026 Nov 30
 
 * Added build-backend to pyproject.toml.
+* Fixed security vulnerability in `argon2i_32()`: work area size overflow
+  on platforms with a 32-bit `size_t`.  `nb_blocks >= 2**22` wrapped the
+  allocation size and caused a heap buffer overflow.  It now raises
+  `MemoryError`.  64-bit builds were not affected.
+  Thank you to @gistrec who reported this issue.
 
 
 # 4.0.3.5

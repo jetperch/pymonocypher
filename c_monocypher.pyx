@@ -5,7 +5,7 @@ Monocypher is an easy to use, easy to deploy, auditable crypto library
 written in portable C.
 """
 
-from libc.stdint cimport uint8_t, uint32_t, uint64_t
+from libc.stdint cimport uint8_t, uint32_t, uint64_t, SIZE_MAX
 from libc.stdlib cimport malloc, free
 import secrets
 import warnings
@@ -435,7 +435,10 @@ def argon2i_32(nb_blocks, nb_iterations, password, salt, key=None, ad=None, _wip
     extras.ad_size = _validate_u32('ad', len(ad))
 
     hash = bytes(32)
-    work_area = malloc((<size_t> nb_blocks) * (<size_t> 1024))
+    if config.nb_blocks > SIZE_MAX // 1024:
+        # nb_blocks * 1024 would wrap size_t (32-bit platforms)
+        raise MemoryError(f'argon2i_32 work_area too large: nb_blocks={config.nb_blocks}')
+    work_area = malloc((<size_t> config.nb_blocks) * (<size_t> 1024))
     if work_area == NULL:
         raise MemoryError('argon2i_32 work_area allocation failed')
 

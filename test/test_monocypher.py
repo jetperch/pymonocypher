@@ -11,6 +11,7 @@ import os
 import json
 import warnings
 import secrets
+import sys
 
 
 MYPATH = os.path.abspath(os.path.dirname(__file__))
@@ -342,6 +343,13 @@ class TestMonocypher(unittest.TestCase):
     def test_argon2i_32_zero_iterations(self):
         with self.assertRaises(ValueError):
             monocypher.argon2i_32(8, 0, b'password', b'saltsalt')
+
+    @unittest.skipUnless(sys.maxsize < 2**32, 'requires a 32-bit size_t')
+    def test_argon2i_32_work_area_size_overflow(self):
+        # nb_blocks * 1024 must not wrap around a 32-bit size_t
+        for nb_blocks in [2**22, 2**22 + 8, 2**32 - 1]:
+            with self.assertRaises(MemoryError):
+                monocypher.argon2i_32(nb_blocks, 1, b'password', b'saltsalt')
 
     def test_argon2i_32_bytes_password_not_wiped(self):
         password = b'hunter22'
