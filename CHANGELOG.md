@@ -14,6 +14,8 @@ This file contains the list of changes made to pymonocypher.
   as required by Monocypher and RFC 9106.  Hashes stored with short salts
   can no longer be computed and must be regenerated with a longer salt.
   Thank you to @rix4uni who reported this issue.
+* Updated pypa/gh-action-pypi-publish to v1.14.3 (GHSA-5xjx-3w67-w9x9)
+  and cibuildwheel to 4.4.0.
 * Fixed unit tests to expect the `compute_signing_public_key()` 32-byte
   key `DeprecationWarning` instead of emitting it.
 
