@@ -109,7 +109,8 @@ class TestMonocypher(unittest.TestCase):
             msg = bytes(random.randint(0, 256, length, dtype=np.uint8))
             public_key = monocypher.compute_signing_public_key(secret_key)
             self.assertEqual(expected_public_key, public_key)
-            public_key = monocypher.compute_signing_public_key(secret_key[:32])
+            with self.assertWarns(DeprecationWarning):
+                public_key = monocypher.compute_signing_public_key(secret_key[:32])
             self.assertEqual(expected_public_key, public_key)
             sig = monocypher.signature_sign(secret_key, msg)
             self.assertTrue(monocypher.signature_check(sig, public_key, msg))
@@ -154,7 +155,8 @@ class TestMonocypher(unittest.TestCase):
         secret, public = monocypher.generate_signing_key_pair()
         p1 = monocypher.compute_signing_public_key(bytes(secret))
         self.assertEqual(public, p1)
-        p2 = monocypher.compute_signing_public_key(bytes(secret[:32]))
+        with self.assertWarns(DeprecationWarning):
+            p2 = monocypher.compute_signing_public_key(bytes(secret[:32]))
         self.assertEqual(public, p2)
 
     def test_compute_signing_public_key_secret32_input_not_mutated(self):
@@ -335,10 +337,16 @@ class TestMonocypher(unittest.TestCase):
         self.assertEqual(monocypher.x25519_public_key(secret), public)
 
     def test_argon2i_32(self):
-        expect = b'm\xf3pIA\xe4#\x92\x89h\x9cI\x9c\x08\xbe\xc4v\xb2\xc5\x8c\xa4\x1cV\x9a\xd2b\x0e\x96oer\x02'
+        # reference value from argon2-cffi (libargon2): Argon2i v0x13, t=3, m=8, p=1
+        expect = b'!\x87\xd8\xe1\x07\n\xb3\xbf|\x8dd\xe0\x14\xeb\x95\xa8u\xdc\x94\x9f"\xf4i\x15YF\xb0\xb4j\xf5\xf1\x0b'
         # use fast nb_blocks and nb_passes values for unit test, do not use these in production
-        hash = monocypher.argon2i_32(8, 3, b'12345', b'salt')
+        hash = monocypher.argon2i_32(8, 3, b'12345', b'saltsalt')
         self.assertEqual(expect, hash)
+
+    def test_argon2i_32_short_salt(self):
+        for salt in [b'', b'salt', b'1234567']:
+            with self.assertRaises(ValueError):
+                monocypher.argon2i_32(8, 1, b'password', salt)
 
     def test_argon2i_32_zero_iterations(self):
         with self.assertRaises(ValueError):

@@ -12,7 +12,7 @@ import warnings
 
 
 # also edit setup.py
-__version__ = '4.0.3.6'   # also change setup.py
+__version__ = '4.0.3.7'   # also change setup.py
 __title__ = 'pymonocypher'
 __description__ = 'Python ctypes bindings to the Monocypher library'
 __url__ = 'https://github.com/jetperch/pymonocypher'
@@ -400,7 +400,8 @@ def argon2i_32(nb_blocks, nb_iterations, password, salt, key=None, ad=None, _wip
     :param nb_blocks: The number of 1024-byte memory blocks, at least 8.
     :param nb_iterations: The number of passes, at least 1.
     :param password: The password.
-    :param salt: The salt.
+    :param salt: The salt, at least 8 bytes.  Use 16 random bytes,
+        unique to each password.
     :param key: The optional secret key.
     :param ad: The optional additional data.
     :param _wipe: When True (default), wipe password after hashing.
@@ -412,6 +413,9 @@ def argon2i_32(nb_blocks, nb_iterations, password, salt, key=None, ad=None, _wip
     ad = b'' if ad is None else ad
     if nb_iterations < 1:
         raise ValueError(f'nb_iterations must be >= 1, got {nb_iterations}')
+    if len(salt) < 8:
+        # Argon2 minimum, RFC 9106 section 3.1
+        raise ValueError(f'salt must be at least 8 bytes, got {len(salt)}')
 
     cdef crypto_argon2_config config;
     config.algorithm = 1

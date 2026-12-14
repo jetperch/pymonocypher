@@ -4,6 +4,20 @@
 This file contains the list of changes made to pymonocypher.
 
 
+# 4.0.3.7
+
+2026 Dec 14
+
+* Fixed security issue in `argon2i_32()`: missing salt length check.
+  Salts shorter than 8 bytes, including empty salts, were accepted and
+  produced non-conforming Argon2i hashes.  They now raise `ValueError`,
+  as required by Monocypher and RFC 9106.  Hashes stored with short salts
+  can no longer be computed and must be regenerated with a longer salt.
+  Thank you to @rix4uni who reported this issue.
+* Fixed unit tests to expect the `compute_signing_public_key()` 32-byte
+  key `DeprecationWarning` instead of emitting it.
+
+
 # 4.0.3.6
 
 2026 Nov 30
